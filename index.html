@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine KI-Zentrale</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            width: 450px;
+            background-color: #252538;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            background-color: #11111b;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #89b4fa;
+        }
+        .chat-box {
+            height: 350px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .user-msg {
+            background-color: #89b4fa;
+            color: #11111b;
+            align-self: flex-end;
+        }
+        .ki-msg {
+            background-color: #45475a;
+            color: #cdd6f4;
+            align-self: flex-start;
+        }
+        .controls {
+            display: flex;
+            padding: 15px;
+            background-color: #11111b;
+            gap: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-mic { background-color: #f38ba8; color: #11111b; }
+        .btn-mic:hover { background-color: #e07a96; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">🤖 KI-Assistent (Online/Offline)</div>
+    <div class="chat-box" id="chatBox">
+        <div class="message ki-msg">Hallo! Ich bin bereit. Klicke auf das Mikrofon und sprich mit mir!</div>
+    </div>
+    <div class="controls">
+        <button class="btn-mic" id="micBtn" onclick="starteZuhoeren()">🎙️ Sprechen</button>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById('chatBox');
+    const micBtn = document.getElementById('micBtn');
+
+    // 1. FUNKTION: HÖREN (Mikrofon zu Text)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
+        alert("Dein Browser unterstützt leider keine Spracheingabe. Nutze am besten Google Chrome.");
+    } else {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'de-DE';
+
+        function starteZuhoeren() {
+            recognition.start();
+            micBtn.innerText = "🛑 Ich höre zu...";
+            micBtn.style.backgroundColor = "#a6e3a1";
+        }
+
+        recognition.onresult = function(event) {
+            const textGespraech = event.results[0][0].transcript;
+            fuegeNachrichtHinzu(textGespraech, 'user-msg');
+            
+            // Hier simulieren wir die KI-Antwort (wird im nächsten Schritt mit Ollama/KI ersetzt)
+            verarbeiteKIANtwort(textGespraech);
+        };
+
+        recognition.onend = function() {
+            micBtn.innerText = "🎙️ Sprechen";
+            micBtn.style.backgroundColor = "#f38ba8";
+        };
+    }
+
+    // Nachricht im Chatfenster anzeigen
+    function fuegeNachrichtHinzu(text, typ) {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', typ);
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight; // Automatisch nach unten scrollen
+    }
+
+    // 2. FUNKTION: ANTWORTEN & SPRECHEN
+    function verarbeiteKIANtwort(userText) {
+        // Erste Test-Antworten der KI
+        let kiAntwort = "Ich habe dich verstanden. Du hast gesagt: " + userText;
+        
+        if(userText.toLowerCase().includes("hallo")) {
+            kiAntwort = "Hallo Meister! Wie kann ich dir heute bei deinen Skripten helfen?";
+        }
+
+        // Antwort anzeigen
+        setTimeout(() => {
+            fuegeNachrichtHinzu(kiAntwort, 'ki-msg');
+            kiSpricht(kiAntwort);
+        }, 800);
+    }
+
+    function kiSpricht(text) {
+        const botschaft = new SpeechSynthesisUtterance(text);
+        botschaft.lang = 'de-DE';
+        window.speechSynthesis.speak(botschaft);
+    }
+</script>
+
+</body>
+</html>
